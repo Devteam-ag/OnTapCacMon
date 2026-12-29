@@ -437,11 +437,11 @@
       submitBtn.classList.remove("hidden");
       retryBtn.classList.add("hidden");
 
-      // Phần I: Trắc nghiệm (0.5 điểm / câu)
+      // Phần I: Trắc nghiệm (0.25 điểm / câu)
       if (currentExam.multipleChoice.length > 0) {
         const heading = document.createElement("h3");
         heading.style.margin = "8px 0 12px";
-        heading.textContent = "Phần I: Trắc nghiệm (0.5 điểm / câu)";
+        heading.textContent = "Phần I: Trắc nghiệm (0.25 điểm / câu)";
         container.appendChild(heading);
 
         currentExam.multipleChoice.forEach((q, i) => {
@@ -530,7 +530,7 @@
       let tfCorrect = 0;
       let totalTfItems = 0;
 
-      // Chấm trắc nghiệm (0.5đ / câu)
+      // Chấm trắc nghiệm (0.25đ / câu)
       currentExam.multipleChoice.forEach((q, i) => {
         const correctAns = String(q.answer ?? q.dap_an ?? "").trim().toUpperCase();
         const selected = document.querySelector(`input[name="mc_${i}"]:checked`);
@@ -571,12 +571,12 @@
         });
       });
 
-      const score = mcCorrect * 0.5 + tfCorrect * 0.25;
-      const maxScore = currentExam.multipleChoice.length * 0.5 + totalTfItems * 0.25;
+      const score = mcCorrect * 0.25 + tfCorrect * 0.25;
+      const maxScore = currentExam.multipleChoice.length * 0.25 + totalTfItems * 0.25;
 
       document.getElementById("result-score").textContent = `${score.toFixed(2)} / ${maxScore.toFixed(2)} điểm`;
       document.getElementById("result-detail").textContent =
-        `Trắc nghiệm: ${mcCorrect}/${currentExam.multipleChoice.length} câu đúng (+${(mcCorrect * 0.5).toFixed(2)}đ) • ` +
+        `Trắc nghiệm: ${mcCorrect}/${currentExam.multipleChoice.length} câu đúng (+${(mcCorrect * 0.25).toFixed(2)}đ) • ` +
         `Đúng/Sai: ${tfCorrect}/${totalTfItems} ý đúng (+${(tfCorrect * 0.25).toFixed(2)}đ)`;
 
       document.getElementById("result-box").classList.remove("hidden");
