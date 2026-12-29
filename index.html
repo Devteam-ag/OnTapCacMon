@@ -406,8 +406,8 @@
 
       return rawList.map((item, index) => ({
         code: item.ma_de || item.code || item.id || String(index + 1),
-        multipleChoice: item.trac_nghiem || item.multipleChoice || item.mcq || [],
-        trueFalse: item.dung_sai || item.trueFalse || item.tf || [],
+        multipleChoice: item.phan_1 || item.trac_nghiem || item.multipleChoice || item.mcq || [],
+        trueFalse: item.phan_2 || item.dung_sai || item.trueFalse || item.tf || [],
       }));
     }
 
@@ -448,7 +448,7 @@
           const card = document.createElement("div");
           card.className = "question-card";
           const qText = q.question || q.cau_hoi || "";
-          const options = q.options || q.lua_chon || q.choices || [];
+          const options = q.options || q.phuong_an || q.lua_chon || q.choices || [];
 
           let optsHtml = "";
           if (Array.isArray(options)) {
@@ -490,7 +490,7 @@
         currentExam.trueFalse.forEach((q, i) => {
           const card = document.createElement("div");
           card.className = "question-card";
-          const qText = q.question || q.cau_hoi || q.title || "";
+          const qText = q.question || q.cau_hoi || q.title || q.dan_nhap || "";
           const items = q.items || q.y || q.statements || [];
 
           const itemsHtml = items.map((sub, j) => {
@@ -507,8 +507,13 @@
             `;
           }).join("");
 
+          const sourceHtml = q.tu_lieu
+            ? `<div class="question-source" style="white-space: pre-line; margin: 10px 0 14px; padding: 12px; background: #f8fafc; border-left: 3px solid var(--primary); border-radius: 6px;">${q.tu_lieu}</div>`
+            : "";
+
           card.innerHTML = `
             <div class="question-title">Câu ${i + 1}: ${qText}</div>
+            ${sourceHtml}
             ${itemsHtml}
           `;
           container.appendChild(card);
@@ -550,7 +555,8 @@
         items.forEach((sub, j) => {
           totalTfItems++;
           const rawAns = sub.answer ?? sub.dap_an;
-          const isTrue = rawAns === true || String(rawAns).toLowerCase() === "true" || String(rawAns).toLowerCase() === "đúng" || String(rawAns).toLowerCase() === "d";
+          const normalizedAns = String(rawAns).trim().toUpperCase();
+          const isTrue = rawAns === true || normalizedAns === "TRUE" || normalizedAns === "ĐÚNG" || normalizedAns === "Đ" || normalizedAns === "D";
           const expectedStr = isTrue ? "true" : "false";
 
           const selected = document.querySelector(`input[name="tf_${i}_${j}"]:checked`);
