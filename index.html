@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập các môn</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .option:hover {
+      background: #f8fafc;
+    }
+
+    .option.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .option.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tf-row.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .tf-row.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .tf-text {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .tf-choices {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .tf-choices label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .result-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .score-big {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .error-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ôn tập các môn</h1>
+      <p class="subtitle" id="subtitle">Chọn môn học để bắt đầu ôn tập</p>
+    </header>
+
+    <!-- Màn hình 1: Danh sách môn học -->
+    <section id="view-subjects">
+      <div class="grid" id="subject-list"></div>
+    </section>
+
+    <!-- Màn hình 2: Danh sách mã đề -->
+    <section id="view-exams" class="hidden">
+      <div class="section-header">
+        <button class="btn btn-secondary" onclick="showSubjects()">← Quay lại chọn môn</button>
+        <h2 id="current-subject-title"></h2>
+      </div>
+      <div class="grid" id="exam-list"></div>
+      <div id="exam-error" class="error-box hidden"></div>
+    </section>
+
+    <!-- Màn hình 3: Làm bài & Chấm điểm -->
+    <section id="view-quiz" class="hidden">
+      <div class="section-header">
+        <button class="btn btn-secondary" onclick="backToExams()">← Chọn mã đề khác</button>
+        <h2 id="current-exam-title"></h2>
+      </div>
+
+      <div id="result-box" class="result-banner hidden">
+        <div>
+          <div style="font-weight: 700; font-size: 1.05rem;">Kết quả bài làm</div>
+          <div id="result-detail" style="color: var(--muted); font-size: 0.92rem;"></div>
+        </div>
+        <div class="score-big" id="result-score">0.00 điểm</div>
+      </div>
+
+      <form id="quiz-form">
+        <div id="questions-container"></div>
+        <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary" id="submit-btn">Nộp bài & Chấm điểm</button>
+          <button type="button" class="btn btn-secondary hidden" id="retry-btn" onclick="retryExam()">Làm lại mã đề này</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH DANH SÁCH FILE JSON Ở ĐÂY
+    // Bạn chỉ cần thêm object { title: "Tên hiển thị", file: "TenFile.json" }
+    // =========================================================================
+    const SUBJECT_FILES = [
+      { title: "Cuối kì I Sử", file: "LichSuCKI.json" },
+      // Ví dụ thêm môn khác:
+      // { title: "Cuối kì I Địa", file: "DiaLiCKI.json" },
+      // { title: "Cuối kì I GDKT&PL", file: "GDKTPLCKI.json" },
+    ];
+
+    // Trạng thái hiện tại
+    let currentSubject = null;
+    let currentExams = [];
+    let currentExam = null;
+
+    const viewSubjects = document.getElementById("view-subjects");
+    const viewExams = document.getElementById("view-exams");
+    const viewQuiz = document.getElementById("view-quiz");
+    const subtitle = document.getElementById("subtitle");
+
+    // 1. Render danh sách môn học
+    function renderSubjects() {
+      const list = document.getElementById("subject-list");
+      list.innerHTML = "";
+      SUBJECT_FILES.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-title">${item.title}</div>
+          <div class="card-meta">${item.file}</div>
+        `;
+        card.addEventListener("click", () => loadSubject(item));
+        list.appendChild(card);
+      });
+    }
+
+    function showSubjects() {
+      viewSubjects.classList.remove("hidden");
+      viewExams.classList.add("hidden");
+      viewQuiz.classList.add("hidden");
+      subtitle.textContent = "Chọn môn học để bắt đầu ôn tập";
+    }
+
+    function backToExams() {
+      viewSubjects.classList.add("hidden");
+      viewExams.classList.remove("hidden");
+      viewQuiz.classList.add("hidden");
+      subtitle.textContent = `Chọn mã đề - ${currentSubject.title}`;
+    }
+
+    // 2. Tải file JSON và tách danh sách mã đề
+    async function loadSubject(subject) {
+      currentSubject = subject;
+      viewSubjects.classList.add("hidden");
+      viewExams.classList.remove("hidden");
+      viewQuiz.classList.add("hidden");
+
+      document.getElementById("current-subject-title").textContent = subject.title;
+      subtitle.textContent = `Đang tải ${subject.file}...`;
+
+      const examList = document.getElementById("exam-list");
+      const errorBox = document.getElementById("exam-error");
+      examList.innerHTML = "";
+      errorBox.classList.add("hidden");
+
+      try {
+        const res = await fetch(subject.file);
+        if (!res.ok) throw new Error(`Không tìm thấy hoặc không thể đọc file "${subject.file}" (HTTP ${res.status})`);
+        const data = await res.json();
+
+        currentExams = normalizeExams(data);
+        if (!currentExams.length) {
+          throw new Error("File JSON không có mã đề nào hợp lệ.");
+        }
+
+        subtitle.textContent = `Chọn mã đề - ${subject.title}`;
+        currentExams.forEach((exam, idx) => {
+          const mcCount = exam.multipleChoice.length;
+          const tfCount = exam.trueFalse.length;
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-title">Mã đề ${exam.code}</div>
+            <div class="card-meta">Trắc nghiệm: ${mcCount} câu • Đúng/Sai: ${tfCount} câu</div>
+          `;
+          card.addEventListener("click", () => openExam(idx));
+          examList.appendChild(card);
+        });
+      } catch (err) {
+        subtitle.textContent = "Có lỗi xảy ra khi tải dữ liệu";
+        errorBox.textContent = `${err.message}. Lưu ý: Hãy mở bằng Live Server (http://...) thay vì mở trực tiếp file:// để trình duyệt đọc được file JSON.`;
+        errorBox.classList.remove("hidden");
+      }
+    }
+
+    // Hỗ trợ linh hoạt cấu trúc JSON (dạng mảng mã đề hoặc object chứa key mã đề)
+    function normalizeExams(data) {
+      let rawList = [];
+      if (Array.isArray(data)) {
+        rawList = data;
+      } else if (data && Array.isArray(data.exams)) {
+        rawList = data.exams;
+      } else if (data && Array.isArray(data.de_thi)) {
+        rawList = data.de_thi;
+      } else if (data && typeof data === "object") {
+        // Trường hợp { "101": { ... }, "102": { ... } }
+        rawList = Object.entries(data).map(([key, val]) => ({
+          code: val.ma_de || val.code || key,
+          ...val,
+        }));
+      }
+
+      return rawList.map((item, index) => ({
+        code: item.ma_de || item.code || item.id || String(index + 1),
+        multipleChoice: item.trac_nghiem || item.multipleChoice || item.mcq || [],
+        trueFalse: item.dung_sai || item.trueFalse || item.tf || [],
+      }));
+    }
+
+    // 3. Hiển thị câu hỏi của mã đề đã chọn
+    function openExam(index) {
+      currentExam = currentExams[index];
+      viewExams.classList.add("hidden");
+      viewQuiz.classList.remove("hidden");
+      subtitle.textContent = `${currentSubject.title} - Mã đề ${currentExam.code}`;
+      document.getElementById("current-exam-title").textContent = `Mã đề ${currentExam.code}`;
+      renderQuestions();
+    }
+
+    function retryExam() {
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      const resultBox = document.getElementById("result-box");
+      const submitBtn = document.getElementById("submit-btn");
+      const retryBtn = document.getElementById("retry-btn");
+
+      container.innerHTML = "";
+      resultBox.classList.add("hidden");
+      submitBtn.classList.remove("hidden");
+      retryBtn.classList.add("hidden");
+
+      // Phần I: Trắc nghiệm (0.5 điểm / câu)
+      if (currentExam.multipleChoice.length > 0) {
+        const heading = document.createElement("h3");
+        heading.style.margin = "8px 0 12px";
+        heading.textContent = "Phần I: Trắc nghiệm (0.5 điểm / câu)";
+        container.appendChild(heading);
+
+        currentExam.multipleChoice.forEach((q, i) => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          const qText = q.question || q.cau_hoi || "";
+          const options = q.options || q.lua_chon || q.choices || [];
+
+          let optsHtml = "";
+          if (Array.isArray(options)) {
+            optsHtml = options.map((opt, optIdx) => {
+              const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+              const labelText = typeof opt === "string" ? opt : `${opt.key || letter}. ${opt.text || ""}`;
+              const value = typeof opt === "object" && opt.key ? opt.key : letter;
+              return `
+                <label class="option" id="mc-${i}-${value}">
+                  <input type="radio" name="mc_${i}" value="${value}" />
+                  <span>${labelText}</span>
+                </label>
+              `;
+            }).join("");
+          } else if (options && typeof options === "object") {
+            optsHtml = Object.entries(options).map(([key, val]) => `
+              <label class="option" id="mc-${i}-${key}">
+                <input type="radio" name="mc_${i}" value="${key}" />
+                <span><strong>${key}.</strong> ${val}</span>
+              </label>
+            `).join("");
+          }
+
+          card.innerHTML = `
+            <div class="question-title">Câu ${i + 1}: ${qText}</div>
+            ${optsHtml}
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      // Phần II: Đúng / Sai (0.25 điểm / ý)
+      if (currentExam.trueFalse.length > 0) {
+        const heading = document.createElement("h3");
+        heading.style.margin = "20px 0 12px";
+        heading.textContent = "Phần II: Đúng / Sai (0.25 điểm / ý)";
+        container.appendChild(heading);
+
+        currentExam.trueFalse.forEach((q, i) => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          const qText = q.question || q.cau_hoi || q.title || "";
+          const items = q.items || q.y || q.statements || [];
+
+          const itemsHtml = items.map((sub, j) => {
+            const subText = sub.text || sub.noi_dung || sub.statement || "";
+            const subLabel = sub.key || String.fromCharCode(97 + j); // a, b, c, d
+            return `
+              <div class="tf-row" id="tf-${i}-${j}">
+                <div class="tf-text"><strong>${subLabel})</strong> ${subText}</div>
+                <div class="tf-choices">
+                  <label><input type="radio" name="tf_${i}_${j}" value="true" /> Đúng</label>
+                  <label><input type="radio" name="tf_${i}_${j}" value="false" /> Sai</label>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          card.innerHTML = `
+            <div class="question-title">Câu ${i + 1}: ${qText}</div>
+            ${itemsHtml}
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    // 4. Chấm điểm khi nhấn Submit
+    document.getElementById("quiz-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!currentExam) return;
+
+      let mcCorrect = 0;
+      let tfCorrect = 0;
+      let totalTfItems = 0;
+
+      // Chấm trắc nghiệm (0.5đ / câu)
+      currentExam.multipleChoice.forEach((q, i) => {
+        const correctAns = String(q.answer ?? q.dap_an ?? "").trim().toUpperCase();
+        const selected = document.querySelector(`input[name="mc_${i}"]:checked`);
+        const selectedVal = selected ? selected.value.trim().toUpperCase() : null;
+
+        const correctEl = document.getElementById(`mc-${i}-${correctAns}`);
+        if (correctEl) correctEl.classList.add("correct");
+
+        if (selectedVal) {
+          if (selectedVal === correctAns) {
+            mcCorrect++;
+          } else {
+            const wrongEl = document.getElementById(`mc-${i}-${selectedVal}`);
+            if (wrongEl) wrongEl.classList.add("wrong");
+          }
+        }
+      });
+
+      // Chấm đúng / sai (0.25đ / ý)
+      currentExam.trueFalse.forEach((q, i) => {
+        const items = q.items || q.y || q.statements || [];
+        items.forEach((sub, j) => {
+          totalTfItems++;
+          const rawAns = sub.answer ?? sub.dap_an;
+          const isTrue = rawAns === true || String(rawAns).toLowerCase() === "true" || String(rawAns).toLowerCase() === "đúng" || String(rawAns).toLowerCase() === "d";
+          const expectedStr = isTrue ? "true" : "false";
+
+          const selected = document.querySelector(`input[name="tf_${i}_${j}"]:checked`);
+          const rowEl = document.getElementById(`tf-${i}-${j}`);
+
+          if (selected && selected.value === expectedStr) {
+            tfCorrect++;
+            rowEl.classList.add("correct");
+          } else {
+            rowEl.classList.add("wrong");
+          }
+        });
+      });
+
+      const score = mcCorrect * 0.5 + tfCorrect * 0.25;
+      const maxScore = currentExam.multipleChoice.length * 0.5 + totalTfItems * 0.25;
+
+      document.getElementById("result-score").textContent = `${score.toFixed(2)} / ${maxScore.toFixed(2)} điểm`;
+      document.getElementById("result-detail").textContent =
+        `Trắc nghiệm: ${mcCorrect}/${currentExam.multipleChoice.length} câu đúng (+${(mcCorrect * 0.5).toFixed(2)}đ) • ` +
+        `Đúng/Sai: ${tfCorrect}/${totalTfItems} ý đúng (+${(tfCorrect * 0.25).toFixed(2)}đ)`;
+
+      document.getElementById("result-box").classList.remove("hidden");
+      document.getElementById("submit-btn").classList.add("hidden");
+      document.getElementById("retry-btn").classList.remove("hidden");
+
+      // Khóa radio sau khi nộp
+      document.querySelectorAll('#quiz-form input[type="radio"]').forEach((el) => (el.disabled = true));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Khởi chạy
+    renderSubjects();
+  </script>
+</body>
+</html>
