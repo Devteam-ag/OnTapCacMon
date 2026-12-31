@@ -143,6 +143,23 @@
       margin-bottom: 12px;
     }
 
+    .shared-source {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 16px 0 12px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .shared-source-title {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+    }
+
     .option {
       display: flex;
       align-items: flex-start;
@@ -408,6 +425,7 @@
         code: item.ma_de || item.code || item.id || String(index + 1),
         multipleChoice: item.phan_1 || item.trac_nghiem || item.multipleChoice || item.mcq || [],
         trueFalse: item.phan_2 || item.dung_sai || item.trueFalse || item.tf || [],
+        sourceGroups: item.nhom_tu_lieu || item.sourceGroups || [],
       }));
     }
 
@@ -426,6 +444,12 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
     function renderQuestions() {
       const container = document.getElementById("questions-container");
       const resultBox = document.getElementById("result-box");
@@ -437,6 +461,12 @@
       submitBtn.classList.remove("hidden");
       retryBtn.classList.add("hidden");
 
+      // Tư liệu dùng chung: hiển thị một lần ngay trước câu đầu tiên của nhóm.
+      const sourceGroups = currentExam.sourceGroups || [];
+      const groupsByStart = new Map(
+        sourceGroups.map(group => [Number(group.cau_bat_dau), group])
+      );
+
       // Phần I: Trắc nghiệm (0.25 điểm / câu)
       if (currentExam.multipleChoice.length > 0) {
         const heading = document.createElement("h3");
@@ -445,6 +475,18 @@
         container.appendChild(heading);
 
         currentExam.multipleChoice.forEach((q, i) => {
+          const questionNumber = Number(q.cau ?? q.question_number ?? (i + 1));
+          const sharedGroup = groupsByStart.get(questionNumber);
+          if (sharedGroup) {
+            const source = document.createElement("div");
+            source.className = "shared-source";
+            source.innerHTML = `
+              <div class="shared-source-title">Tư liệu dùng chung cho câu ${escapeHtml(sharedGroup.cau_bat_dau)}–${escapeHtml(sharedGroup.cau_ket_thuc)}</div>
+              <div>${escapeHtml(sharedGroup.tu_lieu || "")}</div>
+            `;
+            container.appendChild(source);
+          }
+
           const card = document.createElement("div");
           card.className = "question-card";
           const qText = q.question || q.cau_hoi || "";
@@ -454,7 +496,7 @@
           if (Array.isArray(options)) {
             optsHtml = options.map((opt, optIdx) => {
               const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
-              const labelText = typeof opt === "string" ? opt : `${opt.key || letter}. ${opt.text || ""}`;
+              const labelText = typeof opt === "string" ? escapeHtml(opt) : `${escapeHtml(opt.key || letter)}. ${escapeHtml(opt.text || "")}`;
               const value = typeof opt === "object" && opt.key ? opt.key : letter;
               return `
                 <label class="option" id="mc-${i}-${value}">
@@ -467,13 +509,13 @@
             optsHtml = Object.entries(options).map(([key, val]) => `
               <label class="option" id="mc-${i}-${key}">
                 <input type="radio" name="mc_${i}" value="${key}" />
-                <span><strong>${key}.</strong> ${val}</span>
+                <span><strong>${escapeHtml(key)}.</strong> ${escapeHtml(val)}</span>
               </label>
             `).join("");
           }
 
           card.innerHTML = `
-            <div class="question-title">Câu ${i + 1}: ${qText}</div>
+            <div class="question-title">Câu ${questionNumber}: ${escapeHtml(qText)}</div>
             ${optsHtml}
           `;
           container.appendChild(card);
@@ -490,6 +532,7 @@
         currentExam.trueFalse.forEach((q, i) => {
           const card = document.createElement("div");
           card.className = "question-card";
+          const questionNumber = Number(q.cau ?? (i + 1));
           const qText = q.question || q.cau_hoi || q.title || q.dan_nhap || "";
           const items = q.items || q.y || q.statements || [];
 
@@ -498,7 +541,7 @@
             const subLabel = sub.key || String.fromCharCode(97 + j); // a, b, c, d
             return `
               <div class="tf-row" id="tf-${i}-${j}">
-                <div class="tf-text"><strong>${subLabel})</strong> ${subText}</div>
+                <div class="tf-text"><strong>${escapeHtml(subLabel)})</strong> ${escapeHtml(subText)}</div>
                 <div class="tf-choices">
                   <label><input type="radio" name="tf_${i}_${j}" value="true" /> Đúng</label>
                   <label><input type="radio" name="tf_${i}_${j}" value="false" /> Sai</label>
@@ -508,11 +551,11 @@
           }).join("");
 
           const sourceHtml = q.tu_lieu
-            ? `<div class="question-source" style="white-space: pre-line; margin: 10px 0 14px; padding: 12px; background: #f8fafc; border-left: 3px solid var(--primary); border-radius: 6px;">${q.tu_lieu}</div>`
+            ? `<div class="question-source" style="white-space: pre-line; margin: 10px 0 14px; padding: 12px; background: #f8fafc; border-left: 3px solid var(--primary); border-radius: 6px;">${escapeHtml(q.tu_lieu)}</div>`
             : "";
 
           card.innerHTML = `
-            <div class="question-title">Câu ${i + 1}: ${qText}</div>
+            <div class="question-title">Câu ${questionNumber}: ${escapeHtml(qText)}</div>
             ${sourceHtml}
             ${itemsHtml}
           `;
